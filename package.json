@@ -1,0 +1,46 @@
+{
+  "name": "@inspekt-gg/mcp",
+  "version": "0.1.0",
+  "mcpName": "io.github.inspekt-gg/inspekt-mcp",
+  "description": "MCP server for inspekt.gg: render CS2 skin stills, build embed snippets, look up inventories and search the skin catalog.",
+  "type": "module",
+  "bin": {
+    "inspekt-mcp": "src/index.js"
+  },
+  "files": [
+    "src",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.0.0"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "cs2",
+    "counter-strike",
+    "skins",
+    "inspekt"
+  ],
+  "author": "Inspekt",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/inspekt-gg/inspekt-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/inspekt-gg/inspekt-mcp/issues"
+  },
+  "homepage": "https://inspekt.gg",
+  "publishConfig": {
+    "access": "public"
+  }
+}

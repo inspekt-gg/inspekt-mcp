@@ -1,0 +1,39 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.inspekt-gg/inspekt-mcp",
+  "title": "inspekt.gg",
+  "description": "Render CS2 skin stills, build 3D embed snippets, look up inventories and search the catalog.",
+  "repository": {
+    "url": "https://github.com/inspekt-gg/inspekt-mcp",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "websiteUrl": "https://inspekt.gg",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@inspekt-gg/mcp",
+      "version": "0.1.0",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "INSPEKT_KEY",
+          "description": "Publishable key (cs2pk_...) from https://inspekt.gg/dashboard.",
+          "isRequired": true,
+          "isSecret": false,
+          "format": "string"
+        },
+        {
+          "name": "INSPEKT_SECRET",
+          "description": "Secret key (cs2sk_...) from https://inspekt.gg/dashboard. Needed for inventory_lookup and for render_still with include_image.",
+          "isRequired": false,
+          "isSecret": true,
+          "format": "string"
+        }
+      ]
+    }
+  ]
+}
