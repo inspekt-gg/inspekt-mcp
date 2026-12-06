@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1 (2026-12-06)
+
+- The embed is free. A key from sign-up serves it with no card. `embed_snippet` marks the paid values: `plate_` and `pano_` scenes, `bg` transparent and `controls` full. On a free key they draw the default. Its example uses `bg_charcoal`.
+- `render_still` and `inventory_lookup` say they need a plan or the 10-day trial.
+- The `plan_required` message says the account is on the free tier and what needs a plan. The `quota_exceeded` message gives the free tier's reset, 00:00 UTC on the 1st.
+- The README says what a free key covers.
+
 ## 0.1.0 (2026-11-09)
 
 - `render_still` returns the `/api/still` URL and `<img>` tag for an inspect link or a catalog id. `include_image` adds the webp as an MCP image block.

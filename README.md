@@ -4,7 +4,7 @@ MCP server for [inspekt.gg](https://inspekt.gg): CS2 skin stills and 3D viewer e
 
 ## Install
 
-Node 18+. Key: [inspekt.gg/dashboard](https://inspekt.gg/dashboard) (free 10-day trial).
+Node 18+. Key: [inspekt.gg/dashboard](https://inspekt.gg/dashboard), free at sign-up. It serves the embed. Stills and inventory lookups need a plan or the 10-day trial.
 
 Claude Code:
 
@@ -71,7 +71,7 @@ Test it from an `<img>` on an allowed origin; opened in the address bar it gets 
 
 ## Keys
 
-`INSPEKT_KEY` is the publishable key (`cs2pk_`). `INSPEKT_SECRET` is the optional secret key (`cs2sk_`), set the same way. Both come from the dashboard.
+`INSPEKT_KEY` is the publishable key (`cs2pk_`). `INSPEKT_SECRET` is the optional secret key (`cs2sk_`), set the same way. Both come from the dashboard. A secret key needs a plan or the 10-day trial.
 
 Add the origin of each page that loads a still or an embed under Allowed origins in the dashboard.
 

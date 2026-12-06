@@ -4,11 +4,11 @@ const DASHBOARD = 'https://inspekt.gg/dashboard';
 
 // What to change for each documented refusal code (https://inspekt.gg/docs/errors).
 const FIX = {
-  key_required: `Set INSPEKT_KEY (cs2pk_) and INSPEKT_SECRET (cs2sk_) in this MCP server's env, both from ${DASHBOARD}.`,
+  key_required: `Set INSPEKT_KEY (cs2pk_) and INSPEKT_SECRET (cs2sk_) in this MCP server's env, both from ${DASHBOARD}. A secret key needs a plan or the 10-day trial.`,
   key_unknown: `Unknown key. Copy INSPEKT_KEY and INSPEKT_SECRET again from ${DASHBOARD}.`,
   key_disabled: 'The key is disabled. Email hello@inspekt.gg if that is unexpected.',
   tenant_suspended: 'The account is suspended. Email hello@inspekt.gg.',
-  plan_required: 'The account has no plan. Start a trial or subscribe at https://inspekt.gg/dashboard#plan.',
+  plan_required: 'This account is on the free tier. Stills, inventory lookups, secret keys and tokens need a plan or the 10-day trial, which needs a card. The embed works on the free tier. Start the trial or subscribe at https://inspekt.gg/dashboard#plan.',
   not_in_plan: `The plan does not cover this request, for example a Lens key on the Inventory API. Move to Hobby or Pro in ${DASHBOARD}.`,
   extension_only: 'A Lens key works only inside the Inspekt Lens extension. Use a Hobby or Pro key for this tool.',
   origin_not_allowed: `The origin is not registered for the key. Add it under Allowed origins in ${DASHBOARD}. Scheme and port count: http://localhost:3000 and https://localhost are separate entries.`,
@@ -17,7 +17,7 @@ const FIX = {
   token_expired: 'The token has expired. Mint another with the secret key.',
   token_invalid: 'Invalid token. Mint another with the secret key.',
   secret_key_required: 'Only the secret key (cs2sk_) can do this. Set INSPEKT_SECRET.',
-  quota_exceeded: `The plan's monthly quota for this kind of request is spent until the billing period renews. Move up a plan in ${DASHBOARD} to raise it.`,
+  quota_exceeded: `The monthly quota for this kind of request is spent. On a paid plan it resets when the billing period renews. On the free tier it resets at 00:00 UTC on the 1st. Move up a plan in ${DASHBOARD} to raise it.`,
   ip_daily_limit: `This address reached the key's daily limit for this kind of request. It resets at 00:00 UTC. Raise or turn off the limit in ${DASHBOARD}.`,
   rate_limited: 'Too many requests for the plan. Wait and retry.',
   queue_full: 'The render queue is full. Wait and retry.',

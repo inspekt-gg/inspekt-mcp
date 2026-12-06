@@ -1,6 +1,6 @@
 {
   "name": "@inspekt-gg/mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "mcpName": "io.github.inspekt-gg/inspekt-mcp",
   "description": "MCP server for inspekt.gg: render CS2 skin stills, build embed snippets, look up inventories and search the skin catalog.",
   "type": "module",

@@ -42,7 +42,7 @@ export function secretKey(env, why) {
   if (!secret) {
     throw new ToolError(
       `${why} needs INSPEKT_SECRET. Create a secret key under Secret key at https://inspekt.gg/dashboard, ` +
-        "set it as INSPEKT_SECRET in this MCP server's env, and restart the client.",
+        "set it as INSPEKT_SECRET in this MCP server's env, and restart the client. A secret key needs a plan or the 10-day trial.",
     );
   }
   if (!secret.startsWith('cs2sk_')) {

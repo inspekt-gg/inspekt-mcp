@@ -7,13 +7,13 @@
     "url": "https://github.com/inspekt-gg/inspekt-mcp",
     "source": "github"
   },
-  "version": "0.1.0",
+  "version": "0.1.1",
   "websiteUrl": "https://inspekt.gg",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@inspekt-gg/mcp",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"
@@ -28,7 +28,7 @@
         },
         {
           "name": "INSPEKT_SECRET",
-          "description": "Secret key (cs2sk_...) from https://inspekt.gg/dashboard. Needed for inventory_lookup and for render_still with include_image.",
+          "description": "Secret key (cs2sk_...) from https://inspekt.gg/dashboard. Needed for inventory_lookup and for render_still with include_image. Needs a plan or the 10-day trial.",
           "isRequired": false,
           "isSecret": true,
           "format": "string"

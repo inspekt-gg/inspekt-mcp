@@ -11,13 +11,13 @@ const schema = z
     ...itemShape,
     variant: z.enum(['script', 'iframe', 'react']).default('script')
       .describe('script: the cs2embed.js loader (default). iframe: a raw iframe. react: a React component.'),
-    scene: z.string().regex(/^(plate|pano|bg)_[a-z0-9_]{1,58}$/i, 'a scene id such as plate_train_video').optional()
-      .describe('Map backdrop: plate_train_video, plate_ancient_video, plate_office_video, plate_dust2_video, plate_test_valley_waterfall (Splinter), plate_mocha_video, plate_boulder_video, plate_creek_video or plate_zion_video. bg wins if both are sent.'),
-    bg: z.enum(BACKGROUNDS).optional().describe('Background behind the item. transparent lets the page show through.'),
+    scene: z.string().regex(/^(plate|pano|bg)_[a-z0-9_]{1,58}$/i, 'a scene id such as bg_charcoal').optional()
+      .describe('Backdrop id. Map backdrops are paid: plate_train_video, plate_ancient_video, plate_office_video, plate_dust2_video, plate_test_valley_waterfall (Splinter), plate_mocha_video, plate_boulder_video, plate_creek_video or plate_zion_video. pano_ panoramas are paid. bg_ ids such as bg_charcoal are free. bg wins if both are sent.'),
+    bg: z.enum(BACKGROUNDS).optional().describe('Background behind the item. transparent lets the page show through and is paid.'),
     light: z.enum(['icon', 'inspect']).optional().describe('Lighting. Defaults by view.'),
     view: z.enum(['hero', 'front', 'back', 'top']).optional().describe('Starting camera. Default front.'),
     controls: z.enum(['none', 'basic', 'poses', 'full']).optional()
-      .describe('What a visitor can do. Default basic. full adds first person.'),
+      .describe('What a visitor can do. Default basic. full adds first person and is paid.'),
     autorotate: z.boolean().optional().describe('Spin until the visitor first touches the frame.'),
     ui: z.enum(['minimal', 'none']).optional().describe('none hides the name plate.'),
     theme: z.enum(['dark', 'light']).optional().describe('Styles the name plate, wordmark and buttons.'),
@@ -157,9 +157,10 @@ export default {
   description:
     'Use when a web page should show the live, rotatable 3D viewer of a CS2 item. ' +
     'Returns cs2embed.js loader code (default), a raw iframe or a React component, from a Steam inspect link or a catalog id. ' +
+    'Works on a free key. Paid options (plate_ and pano_ scenes, bg transparent, controls full) need a plan or the 10-day trial; on a free key they draw the default and do not error. ' +
     'Tell the user to add the page origin under Allowed origins in the dashboard. ' +
     'For a flat picture use render_still. ' +
-    'Example: {"id":"ak47_cu_ak47_cobra_gen","wear":0.24,"seed":661,"scene":"plate_dust2_video","controls":"poses","origin":"https://shop.example"}',
+    'Example: {"id":"ak47_cu_ak47_cobra_gen","wear":0.24,"seed":661,"scene":"bg_charcoal","controls":"poses","origin":"https://shop.example"}',
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   schema,
   handler,
