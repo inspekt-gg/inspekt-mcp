@@ -6,6 +6,8 @@ import {
 // Page origin: scheme, host and optional port, no path (https://inspekt.gg/docs/embed).
 const ORIGIN = /^https?:\/\/[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*(?::(\d{1,5}))?$/i;
 
+const LOCAL_PAGE = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i;
+
 const schema = z
   .strictObject({
     ...itemShape,
@@ -38,6 +40,14 @@ const schema = z
       });
     }
   });
+
+function originNote(origin) {
+  if (LOCAL_PAGE.test(origin ?? '')) {
+    return `${origin} needs no entry under Allowed origins. Add the public site's origin at https://inspekt.gg/dashboard before you deploy.`;
+  }
+  const where = origin ?? 'the origin your page runs on';
+  return `Add ${where} under Allowed origins at https://inspekt.gg/dashboard. Scheme and port count. A page on localhost or 127.0.0.1 needs no entry.`;
+}
 
 // A single-quoted JS string. The < is escaped so a name tag cannot close a script element.
 const js = (value) =>
@@ -134,9 +144,8 @@ const FENCE = { script: 'html', iframe: 'html', react: 'jsx' };
 
 function handler(a, ctx) {
   const { key, placeholder } = publishableKey(ctx.env);
-  const where = a.origin ?? 'the origin your page runs on';
   const notes = [
-    `Add ${where} under Allowed origins at https://inspekt.gg/dashboard, development origins included. Scheme and port count: http://localhost:3000 and https://localhost are two entries.`,
+    originNote(a.origin),
     'The publishable key belongs in page source.',
     "The live 3D view needs WebGPU in the visitor's browser.",
   ];
@@ -158,7 +167,7 @@ export default {
     'Use when a web page should show the live, rotatable 3D viewer of a CS2 item. ' +
     'Returns cs2embed.js loader code (default), a raw iframe or a React component, from a Steam inspect link or a catalog id. ' +
     'Works on a free key. Paid options (plate_ and pano_ scenes, bg transparent, controls full) need a plan or the 10-day trial; on a free key they draw the default and do not error. ' +
-    'Tell the user to add the page origin under Allowed origins in the dashboard. ' +
+    'Tell the user to add the site origin under Allowed origins in the dashboard; localhost and 127.0.0.1 need no entry. ' +
     'For a flat picture use render_still. ' +
     'Example: {"id":"ak47_cu_ak47_cobra_gen","wear":0.24,"seed":661,"scene":"bg_charcoal","controls":"poses","origin":"https://shop.example"}',
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },

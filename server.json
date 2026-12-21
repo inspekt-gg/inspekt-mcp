@@ -7,13 +7,13 @@
     "url": "https://github.com/inspekt-gg/inspekt-mcp",
     "source": "github"
   },
-  "version": "0.1.1",
+  "version": "0.1.2",
   "websiteUrl": "https://inspekt.gg",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@inspekt-gg/mcp",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"

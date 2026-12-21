@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2 (2026-12-21)
+
+- A page on `localhost` or `127.0.0.1` needs no entry under Allowed origins. `embed_snippet` and the `origin_not_allowed` message say so.
+
 ## 0.1.1 (2026-12-06)
 
 - The embed is free. A key from sign-up serves it with no card. `embed_snippet` marks the paid values: `plate_` and `pano_` scenes, `bg` transparent and `controls` full. On a free key they draw the default. Its example uses `bg_charcoal`.

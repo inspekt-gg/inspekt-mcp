@@ -59,7 +59,8 @@ describe('embed_snippet output', () => {
     const out = textOf(result);
     assert.ok(out.includes('&autorotate=1&'));
     assert.ok(out.includes('&origin=http%3A%2F%2Flocalhost%3A3000"'));
-    assert.match(out, /Add http:\/\/localhost:3000 under Allowed origins/);
+    assert.match(out, /http:\/\/localhost:3000 needs no entry under Allowed origins/);
+    assert.doesNotMatch(out, /Add http:\/\/localhost/);
   });
 
   test('a transparent iframe carries the colour-scheme pin the docs require', async () => {
@@ -85,8 +86,15 @@ describe('embed_snippet output', () => {
       const { result } = await run({ id: 'ak47_cu_ak47_cobra_gen', variant });
       const out = textOf(result);
       assert.match(out, /Add the origin your page runs on under Allowed origins at https:\/\/inspekt\.gg\/dashboard/);
-      assert.match(out, /http:\/\/localhost:3000 and https:\/\/localhost are two entries/);
+      assert.match(out, /A page on localhost or 127\.0\.0\.1 needs no entry/);
     }
+  });
+
+  test('a site origin is to be added, and a localhost one is not', async () => {
+    const note = async (origin) => textOf((await run({ id: 'ak47_cu_ak47_cobra_gen', origin })).result);
+    assert.match(await note('https://shop.example'), /Add https:\/\/shop\.example under Allowed origins/);
+    assert.match(await note('http://127.0.0.1:8461'), /http:\/\/127\.0\.0\.1:8461 needs no entry/);
+    assert.match(await note('http://localhost.example'), /Add http:\/\/localhost\.example under Allowed origins/);
   });
 
   test('a name tag cannot close the script element or break the string', async () => {

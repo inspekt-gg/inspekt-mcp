@@ -11,7 +11,7 @@ const FIX = {
   plan_required: 'This account is on the free tier. Stills, inventory lookups, secret keys and tokens need a plan or the 10-day trial, which needs a card. The embed works on the free tier. Start the trial or subscribe at https://inspekt.gg/dashboard#plan.',
   not_in_plan: `The plan does not cover this request, for example a Lens key on the Inventory API. Move to Hobby or Pro in ${DASHBOARD}.`,
   extension_only: 'A Lens key works only inside the Inspekt Lens extension. Use a Hobby or Pro key for this tool.',
-  origin_not_allowed: `The origin is not registered for the key. Add it under Allowed origins in ${DASHBOARD}. Scheme and port count: http://localhost:3000 and https://localhost are separate entries.`,
+  origin_not_allowed: `The origin is not registered for the key. Add it under Allowed origins in ${DASHBOARD}. Scheme and port count: http://shop.example and https://shop.example are separate entries. A page on localhost or 127.0.0.1 needs no entry.`,
   origin_required: 'No Origin or Referer was sent. From this machine, use INSPEKT_SECRET. In a page, put referrerpolicy="strict-origin" on the <img> or <iframe>.',
   token_required: 'Require tokens is on for this account. Send a token minted with the secret key (POST /api/token), or turn Require tokens off in the dashboard.',
   token_expired: 'The token has expired. Mint another with the secret key.',
