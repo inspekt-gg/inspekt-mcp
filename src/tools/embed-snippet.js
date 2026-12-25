@@ -66,7 +66,7 @@ const schema = z
     mode: z.enum(['item', 'first']).optional().describe('first opens the frame in first person. Default item. Paid, needs controls full.'),
     sound: z.boolean().optional()
       .describe("First person sound, off by default. It starts at the visitor's first click or key press. Paid, needs controls full."),
-    primary: weapon('Rifle, SMG, sniper rifle, shotgun or machine gun'),
+    primary: weapon('Rifle, SMG, sniper rifle, shotgun, machine gun or Zeus x27'),
     pistol: weapon('Pistol'),
     knife: weapon('Knife'),
     gloves: slot(gloveFields, 'Gloves', 'id, wear and seed, or inspect'),
