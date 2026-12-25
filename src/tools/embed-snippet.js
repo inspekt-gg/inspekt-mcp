@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import {
-  API, BACKGROUNDS, checkItem, itemPairs, itemShape, publishableKey, query, text,
+  API, BACKGROUNDS, MARKET_LINK, MARKET_REFUSAL, checkItem, itemPairs, itemShape, publishableKey, query, text,
 } from '../lib.js';
 
 // Page origin: scheme, host and optional port, no path (https://inspekt.gg/docs/embed).
@@ -9,11 +9,21 @@ const ORIGIN = /^https?:\/\/[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0
 const LOCAL_PAGE = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i;
 
 const PICK = /^[a-z0-9][a-z0-9_.-]{0,127}(?::(?:0(?:\.\d+)?|1(?:\.0+)?)(?::(?:1000|[1-9]\d{0,2}|0))?)?$/i;
+const INSPECT_LINK = /csgo_econ_action_preview|^[0-9a-f]{24,}$/i;
+const PICK_RULE = 'a catalog id, id:wear, id:wear:seed or an inspect link, wear 0 to 1, seed 0 to 1000';
 const LOADOUT = ['mode', 'sound', 'primary', 'pistol', 'knife', 'gloves'];
 
-const pick = (what) =>
-  z.string().regex(PICK, 'a catalog id, id:wear or id:wear:seed, wear 0 to 1, seed 0 to 1000').optional()
-    .describe(`${what} in first person, as id, id:wear or id:wear:seed, such as knife_karambit_aa_fade_gen:0.01:412. Paid, needs controls full.`);
+const pickText = z.string().max(1024)
+  .refine((v) => PICK.test(v) || INSPECT_LINK.test(v), PICK_RULE)
+  .refine((v) => !(INSPECT_LINK.test(v) && MARKET_LINK.test(v)), MARKET_REFUSAL);
+
+const weaponPick = z.union([pickText, z.strictObject(itemShape).superRefine(checkItem)], { error: PICK_RULE });
+
+const slot = (schema, what, forms) =>
+  schema.optional().describe(`${what} in first person: ${forms}. Paid, needs controls full.`);
+
+const weapon = (what) => slot(weaponPick, what,
+  "id, id:wear, id:wear:seed (knife_karambit_aa_fade_gen:0.01:412) or an inspect link as a string, or an object with the item's fields");
 
 const schema = z
   .strictObject({
@@ -30,10 +40,10 @@ const schema = z
     mode: z.enum(['item', 'first']).optional().describe('first opens the frame in first person. Default item. Paid, needs controls full.'),
     sound: z.boolean().optional()
       .describe("First person sound, off by default. It starts at the visitor's first click or key press. Paid, needs controls full."),
-    primary: pick('Rifle, SMG, sniper rifle, shotgun or machine gun'),
-    pistol: pick('Pistol'),
-    knife: pick('Knife'),
-    gloves: pick('Gloves'),
+    primary: weapon('Rifle, SMG, sniper rifle, shotgun or machine gun'),
+    pistol: weapon('Pistol'),
+    knife: weapon('Knife'),
+    gloves: slot(pickText, 'Gloves', 'id, id:wear, id:wear:seed or an inspect link'),
     autorotate: z.boolean().optional().describe('Spin until the visitor first touches the frame.'),
     ui: z.enum(['minimal', 'none']).optional().describe('none hides the name plate.'),
     theme: z.enum(['dark', 'light']).optional().describe('Styles the name plate, wordmark and buttons.'),
@@ -75,7 +85,26 @@ function originNote(origin) {
 // A single-quoted JS string. The < is escaped so a name tag cannot close a script element.
 const js = (value) =>
   `'${String(value).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/</g, '\\x3C').replace(/\n/g, '\\n').replace(/\r/g, '\\r')}'`;
-const literal = (value) => (typeof value === 'string' ? js(value) : String(value));
+function literal(value, indent) {
+  if (typeof value === 'string') return js(value);
+  if (typeof value !== 'object') return String(value);
+  const lines = Object.entries(value).map(([name, v]) => `${indent}  ${name}: ${literal(v)},\n`);
+  return `{\n${lines.join('')}${indent}}`;
+}
+
+const properties = (options, indent) =>
+  options.map(([name, value]) => `${indent}${name}: ${literal(value, indent)},`).join('\n');
+
+const loaderPick = (value) => (typeof value === 'object' ? Object.fromEntries(itemPairs(value)) : value);
+
+function addressPairs(name, value) {
+  if (typeof value !== 'object') return [[name, value]];
+  const { inspect, id, wear, seed, ...options } = loaderPick(value);
+  return [
+    [name, inspect ?? [id, wear, seed].join(':').replace(/:+$/, '')],
+    ...Object.entries(options).map(([option, v]) => [`${name}_${option}`, v]),
+  ];
+}
 
 const loadoutPairs = (a, soundOn) =>
   LOADOUT.filter((name) => a[name] !== undefined && a[name] !== false)
@@ -86,12 +115,12 @@ function mountOptions(a, key) {
   for (const name of ['scene', 'bg', 'view', 'light', 'controls', 'autorotate', 'ui', 'theme']) {
     if (a[name] !== undefined) options.push([name, a[name]]);
   }
-  options.push(...loadoutPairs(a, true), ['key', key]);
+  options.push(...loadoutPairs(a, true).map(([name, value]) => [name, loaderPick(value)]), ['key', key]);
   return options;
 }
 
 function scriptSnippet(a, key) {
-  const body = mountOptions(a, key).map(([name, value]) => `    ${name}: ${literal(value)},`).join('\n');
+  const body = properties(mountOptions(a, key), '    ');
   return `<div id="viewer" style="width:${a.width}px;height:${a.height}px"></div>
 <script src="${API}/cs2embed.js"></script>
 <script>
@@ -109,7 +138,8 @@ function iframeSnippet(a, key) {
     if (a[name] !== undefined) pairs.push([name, a[name]]);
   }
   if (a.autorotate) pairs.push(['autorotate', 1]);
-  pairs.push(...loadoutPairs(a, 1), ['key', key], ['origin', a.origin ?? 'https://yoursite.example']);
+  pairs.push(...loadoutPairs(a, 1).flatMap(([name, value]) => addressPairs(name, value)));
+  pairs.push(['key', key], ['origin', a.origin ?? 'https://yoursite.example']);
   // A hand-built iframe on a transparent frame needs this, or the visitor sees a dark sheet.
   const clear = a.bg === 'transparent' ? ';color-scheme:dark;background:transparent' : '';
   return `<iframe
@@ -123,7 +153,7 @@ function iframeSnippet(a, key) {
 }
 
 function reactSnippet(a, key) {
-  const body = mountOptions(a, key).map(([name, value]) => `  ${name}: ${literal(value)},`).join('\n');
+  const body = properties(mountOptions(a, key), '  ');
   return `import { useEffect, useRef } from 'react';
 
 let loaderPromise;
@@ -198,6 +228,7 @@ export default {
     'Returns cs2embed.js loader code (default), a raw iframe or a React component, from a Steam inspect link or a catalog id. ' +
     'Works on a free key. Paid options (plate_ and pano_ scenes, bg transparent, controls full, first person and the loadout) need a plan or the 10-day trial; on a free key they draw the default and do not error. ' +
     'mode first opens in first person, and primary, pistol, knife, gloves and sound set what the visitor holds and hears; all need controls full. ' +
+    'A weapon slot takes an inspect link, or an object to add stickers, a charm, stattrak or a name tag. ' +
     'Tell the user to add the site origin under Allowed origins in the dashboard; localhost and 127.0.0.1 need no entry. ' +
     'For a flat picture use render_still. ' +
     'With a loadout: {"id":"ak47_cu_ak47_cobra_gen","knife":"knife_karambit_aa_fade_gen:0.01:412","mode":"first","controls":"full"} ' +

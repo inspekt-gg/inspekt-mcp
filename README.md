@@ -71,7 +71,14 @@ Test it from an `<img>` on an allowed origin; opened in the address bar it gets 
 
 ## First person loadout
 
-`embed_snippet` can open the viewer in first person: `mode: "first"`, `sound`, and a `primary`, `pistol`, `knife` and `gloves`. Each pick is a catalog id from `catalog_search`, as `id`, `id:wear` or `id:wear:seed`, such as `knife_karambit_aa_fade_gen:0.01:412`. Send `controls: "full"` with any of them. These options need a plan or the 10-day trial. A free account gets the item view without them.
+`embed_snippet` can open the viewer in first person: `mode: "first"`, `sound`, and a `primary`, `pistol`, `knife` and `gloves`. Each pick is a catalog id from `catalog_search`, as `id`, `id:wear` or `id:wear:seed`, such as `knife_karambit_aa_fade_gen:0.01:412`. A string may also be an inspect link. `primary`, `pistol` and `knife` also take an object with the item's fields:
+
+```json
+{ "id": "ak47_cu_ak47_cobra_gen", "mode": "first", "controls": "full",
+  "pistol": { "id": "usp_silencer_cu_usp_printstream_gen", "stattrak": 42, "name": "Quiet" } }
+```
+
+Send `controls: "full"` with any of these options. They need a plan or the 10-day trial. A free account gets the item view without them.
 
 ## Keys
 

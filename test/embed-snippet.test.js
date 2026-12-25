@@ -207,10 +207,117 @@ describe('embed_snippet first person loadout', () => {
       for (const pick of ['a:1.5', 'a:-0.1', 'a:0.1:1001', 'a:0.1:1.5', 'a::5', 'a:0.1:1:1', '', 'https://inspekt.gg/embed?s=a']) {
         const { result } = await run({ id: 'x', controls: 'full', [slot]: pick });
         assert.equal(result.isError, true, pick);
-        assert.ok(textOf(result).includes(`${slot}: a catalog id, id:wear or id:wear:seed`), `${pick}: ${textOf(result)}`);
+        assert.ok(textOf(result).includes(`${slot}: a catalog id, id:wear, id:wear:seed or an inspect link`), `${pick}: ${textOf(result)}`);
       }
     });
   }
+
+  const USP = 'usp_silencer_cu_usp_printstream_gen';
+  const HEX = '001807209A0228043004388F85D7F30340950512E67D72';
+  const RICH = {
+    id: 'ak47_cu_ak47_cobra_gen',
+    controls: 'full',
+    mode: 'first',
+    pistol: { id: USP, wear: 0, stickers: [{ slot: 0, stickerId: 76, wear: 0 }], charm: { defIndex: 3, seed: 7 }, stattrak: 0, name: 'Quiet' },
+    knife: { inspect: INSPECT },
+  };
+
+  for (const [variant, indent] of [['script', '    '], ['react', '  ']]) {
+    test(`${variant} variant prints an object pick with the loader's field names`, async () => {
+      const { result } = await run({ ...RICH, variant });
+      const out = textOf(result);
+      assert.ok(!result.isError, out);
+      assert.ok(
+        out.includes([
+          'pistol: {',
+          `  id: '${USP}',`,
+          '  wear: 0,',
+          "  st: '0:76:0',",
+          "  charm: '3@7',",
+          '  stattrak: 0,',
+          "  name: 'Quiet',",
+          '},',
+          'knife: {',
+          `  inspect: '${INSPECT}',`,
+          '},',
+        ].map((line) => indent + line).join('\n')),
+        out,
+      );
+    });
+  }
+
+  const address = async (args) => {
+    const { result } = await run({ id: 'x', controls: 'full', variant: 'iframe', ...args });
+    const out = textOf(result);
+    assert.ok(!result.isError, out);
+    return { out, q: new URL(/src="([^"]*)"/.exec(out)[1]).searchParams };
+  };
+
+  test('iframe variant writes an object pick as the slot and its options', async () => {
+    const { out, q } = await address(RICH);
+    assert.ok(out.includes(`&pistol=${USP}:0&pistol_st=0:76:0&pistol_charm=3@7&pistol_stattrak=0&pistol_name=Quiet&knife=`), out);
+    assert.equal(q.get('knife'), INSPECT);
+    assert.deepEqual([...q.keys()].filter((k) => k.startsWith('knife_')), []);
+  });
+
+  test('iframe variant keeps a seed without a wear in third place', async () => {
+    const { q } = await address({ primary: { id: 'a', seed: 412 }, pistol: { id: 'b', wear: 0.5 }, knife: { id: 'c' } });
+    assert.deepEqual([q.get('primary'), q.get('pistol'), q.get('knife')], ['a::412', 'b:0.5', 'c']);
+  });
+
+  test('iframe variant encodes a name tag and an inspect link so they arrive unchanged', async () => {
+    const name = 'a&b #1+"<\'>%';
+    const link = `${INSPECT}&x=1`;
+    const { q } = await address({ primary: { id: 'a', name }, pistol: link, gloves: INSPECT });
+    assert.deepEqual([q.get('primary_name'), q.get('pistol'), q.get('gloves')], [name, link, INSPECT]);
+    assert.equal(q.get('key'), KEY);
+  });
+
+  test('a name tag in a slot cannot close the script element', async () => {
+    const { result } = await run({ id: 'x', controls: 'full', knife: { id: 'a', name: "a'b</script>" } });
+    const out = textOf(result);
+    assert.ok(out.includes("name: 'a\\'b\\x3C/script>',"), out);
+    assert.equal(out.split('</script>').length - 1, 2);
+  });
+
+  test('every slot takes an inspect link as a string, as a link or as hex', async () => {
+    for (const slot of ['primary', 'pistol', 'knife', 'gloves']) {
+      for (const pick of [INSPECT, HEX, INSPECT.toUpperCase()]) {
+        const { result } = await run({ id: 'x', controls: 'full', [slot]: pick });
+        assert.ok(!result.isError, `${slot} ${pick}: ${textOf(result)}`);
+      }
+    }
+  });
+
+  for (const [pick, pattern] of [
+    ['steam://rungame/730/1/+csgo_econ_action_preview M1A2D3', /knife: a Steam Market or inventory link/],
+    [{ inspect: 'steam://rungame/730/1/+csgo_econ_action_preview M1A2D3' }, /knife\.inspect: a Steam Market or inventory link/],
+    [{ wear: 0.1 }, /knife: send exactly one of inspect/],
+    [{ id: 'a', inspect: INSPECT }, /knife: send exactly one of inspect/],
+    [{ inspect: INSPECT, stattrak: 1 }, /knife\.stattrak: send only with id/],
+    [{ id: 'a', stattrak: -1 }, /knife\.stattrak:/],
+    [{ id: 'a', seed: '3' }, /knife\.seed: .*expected number/],
+    [{ id: 'a', stickers: [{ slot: 0, stickerId: 1 }] }, /knife\.stickers\.0\.wear:/],
+    [{ id: 'a', st: '0:1:0' }, /knife: Unrecognized key: "st"/],
+    [5, /knife: a catalog id, id:wear, id:wear:seed or an inspect link/],
+  ]) {
+    test(`rejects the weapon pick ${JSON.stringify(pick).slice(0, 60)}`, async () => {
+      const { result } = await run({ id: 'x', controls: 'full', knife: pick });
+      assert.equal(result.isError, true);
+      assert.match(textOf(result), pattern);
+    });
+  }
+
+  test('gloves take a string only', async () => {
+    const { result } = await run({ id: 'x', controls: 'full', gloves: { id: 'a' } });
+    assert.equal(result.isError, true);
+    assert.match(textOf(result), /gloves:/);
+  });
+
+  test('an object pick needs controls full', async () => {
+    const { result } = await run({ id: 'x', pistol: { id: 'a' } });
+    assert.match(textOf(result), /controls: send controls: "full"/);
+  });
 
   test('both description examples are accepted', () => {
     const examples = [...embedSnippet.description.matchAll(/(?:With a loadout|Example): (\{[^}]*\})/g)];

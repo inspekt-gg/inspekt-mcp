@@ -107,7 +107,8 @@ export const itemShape = {
 };
 
 // A Steam Market or inventory link ends in S...A...D... or M...A...D... and carries no item data.
-const MARKET_LINK = /[SMsm]\d+[Aa]\d+[Dd]\d+\s*$/;
+export const MARKET_LINK = /[SMsm]\d+[Aa]\d+[Dd]\d+\s*$/;
+export const MARKET_REFUSAL = 'a Steam Market or inventory link (ending S...A...D... or M...A...D...) is refused. Send a link copied from inside CS2, a gen link, or id.';
 
 /** Cross-field rules for the item. Used with superRefine on each tool schema. */
 export function checkItem(a, ctx) {
@@ -116,7 +117,7 @@ export function checkItem(a, ctx) {
     bad('send exactly one of inspect (a Steam inspect link) or id (a catalog id from catalog_search)');
   }
   if (a.inspect && MARKET_LINK.test(a.inspect)) {
-    bad('a Steam Market or inventory link (ending S...A...D... or M...A...D...) is refused. Send a link copied from inside CS2, a gen link, or id.', 'inspect');
+    bad(MARKET_REFUSAL, 'inspect');
   }
   if (a.inspect) {
     for (const field of ['wear', 'seed', 'stickers', 'charm', 'stattrak', 'name']) {
@@ -157,7 +158,7 @@ export function query(pairs) {
   return pairs
     .map(([name, value]) => {
       let text = encodeURIComponent(String(value));
-      if (READABLE.has(name)) text = text.replace(/%3A/g, ':').replace(/%2C/g, ',').replace(/%40/g, '@');
+      if (READABLE.has(name.replace(/^(primary|pistol|knife)_/, ''))) text = text.replace(/%3A/g, ':').replace(/%2C/g, ',').replace(/%40/g, '@');
       return `${name}=${text}`;
     })
     .join('&');
@@ -174,8 +175,15 @@ export const BACKGROUNDS = [
 export const text = (value) => ({ content: [{ type: 'text', text: value }] });
 export const failure = (message) => ({ isError: true, content: [{ type: 'text', text: message }] });
 
+const unwrap = (issues, base = []) => issues.flatMap((issue) => {
+  const path = [...base, ...issue.path];
+  const branch = issue.code === 'invalid_union'
+    && issue.errors.find((errors) => errors.every((e) => e.path.length || e.code !== 'invalid_type'));
+  return branch ? unwrap(branch, path) : [{ path, message: issue.message }];
+});
+
 export function zodMessage(error) {
-  return error.issues
+  return unwrap(error.issues)
     .map((issue) => `${issue.path.length ? issue.path.join('.') : 'arguments'}: ${issue.message}`)
     .join('; ');
 }
