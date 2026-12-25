@@ -151,8 +151,7 @@ export function itemPairs(a, idName = 'id') {
   return pairs;
 }
 
-// st and charm are read by people, so keep the characters a query string allows as they are.
-const READABLE = new Set(['st', 'charm']);
+const READABLE = new Set(['st', 'charm', 'primary', 'pistol', 'knife', 'gloves']);
 
 export function query(pairs) {
   return pairs

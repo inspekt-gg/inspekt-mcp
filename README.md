@@ -69,6 +69,10 @@ Test it from an `<img>` on an allowed origin; opened in the address bar it gets 
 | `inventory_lookup` | The CS2 items in a public Steam inventory. | `INSPEKT_SECRET` |
 | `docs` | A section of the [agent pack](https://inspekt.gg/docs/inspekt-for-agents.md): parameters, bounds, refusal codes, limits. | none |
 
+## First person loadout
+
+`embed_snippet` can open the viewer in first person: `mode: "first"`, `sound`, and a `primary`, `pistol`, `knife` and `gloves`. Each pick is a catalog id from `catalog_search`, as `id`, `id:wear` or `id:wear:seed`, such as `knife_karambit_aa_fade_gen:0.01:412`. Send `controls: "full"` with any of them. These options need a plan or the 10-day trial. A free account gets the item view without them.
+
 ## Keys
 
 `INSPEKT_KEY` is the publishable key (`cs2pk_`). `INSPEKT_SECRET` is the optional secret key (`cs2sk_`), set the same way. Both come from the dashboard. A secret key needs a plan or the 10-day trial.

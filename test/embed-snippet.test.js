@@ -122,6 +122,103 @@ describe('embed_snippet output', () => {
   });
 });
 
+const LOADOUT = {
+  id: 'ak47_cu_ak47_cobra_gen',
+  pistol: 'usp_silencer_cu_usp_printstream_gen:0.03',
+  knife: 'knife_karambit_aa_fade_gen:0.01:412',
+  gloves: 'specialist_gloves_specialist_fade_gen:0.07',
+  mode: 'first',
+  sound: true,
+  controls: 'full',
+};
+const PAID_NOTE = /first person and the loadout are paid\. A free account gets the item view without them/i;
+
+describe('embed_snippet first person loadout', () => {
+  for (const [variant, indent] of [['script', '    '], ['react', '  ']]) {
+    test(`${variant} variant passes every option to the loader`, async () => {
+      const { result } = await run({ ...LOADOUT, primary: 'awp_cu_medieval_dragon_awp:0', variant });
+      const out = textOf(result);
+      assert.ok(!result.isError, out);
+      assert.ok(
+        out.includes([
+          "controls: 'full',",
+          "mode: 'first',",
+          'sound: true,',
+          "primary: 'awp_cu_medieval_dragon_awp:0',",
+          "pistol: 'usp_silencer_cu_usp_printstream_gen:0.03',",
+          "knife: 'knife_karambit_aa_fade_gen:0.01:412',",
+          "gloves: 'specialist_gloves_specialist_fade_gen:0.07',",
+        ].map((line) => indent + line).join('\n')),
+        out,
+      );
+      assert.match(out, PAID_NOTE);
+    });
+  }
+
+  test('iframe variant puts every option in the address, with sound as 1', async () => {
+    const { result } = await run({ ...LOADOUT, variant: 'iframe' }, { INSPEKT_KEY: 'cs2pk_your_key_here' });
+    const out = textOf(result);
+    assert.ok(!result.isError, out);
+    assert.ok(
+      out.includes('src="https://inspekt.gg/embed?s=ak47_cu_ak47_cobra_gen&controls=full&mode=first&sound=1'
+        + '&pistol=usp_silencer_cu_usp_printstream_gen:0.03&knife=knife_karambit_aa_fade_gen:0.01:412'
+        + '&gloves=specialist_gloves_specialist_fade_gen:0.07'
+        + '&key=cs2pk_your_key_here&origin=https%3A%2F%2Fyoursite.example"'),
+      out,
+    );
+    assert.match(out, PAID_NOTE);
+  });
+
+  test('sound false is left out of every variant', async () => {
+    for (const variant of ['script', 'iframe', 'react']) {
+      const { result } = await run({ id: 'x', controls: 'full', sound: false, variant });
+      const out = textOf(result);
+      assert.ok(!result.isError, out);
+      assert.doesNotMatch(out, /sound[:=]/);
+    }
+  });
+
+  test('no paid note without any of the six options', async () => {
+    const { result } = await run({ id: 'x', controls: 'full' });
+    assert.doesNotMatch(textOf(result), PAID_NOTE);
+  });
+
+  for (const extra of [
+    { mode: 'item' }, { mode: 'first' }, { sound: false }, { primary: 'x' }, { pistol: 'x' }, { knife: 'x' }, { gloves: 'x' },
+  ]) {
+    test(`refuses ${JSON.stringify(extra)} without controls full`, async () => {
+      for (const controls of [undefined, 'poses']) {
+        const { result } = await run({ id: 'x', controls, ...extra });
+        assert.equal(result.isError, true);
+        assert.match(textOf(result), /controls: send controls: "full" with mode, sound, primary, pistol, knife or gloves/);
+      }
+    });
+  }
+
+  test('accepts the pick forms at their bounds', async () => {
+    for (const pick of ['a', 'a:0', 'a:1', 'a:0.5:0', 'a:1.0:1000']) {
+      const { result } = await run({ id: 'x', controls: 'full', knife: pick });
+      assert.ok(!result.isError, `${pick}: ${textOf(result)}`);
+    }
+  });
+
+  for (const slot of ['primary', 'pistol', 'knife', 'gloves']) {
+    test(`rejects a malformed ${slot} pick`, async () => {
+      for (const pick of ['a:1.5', 'a:-0.1', 'a:0.1:1001', 'a:0.1:1.5', 'a::5', 'a:0.1:1:1', '', 'https://inspekt.gg/embed?s=a']) {
+        const { result } = await run({ id: 'x', controls: 'full', [slot]: pick });
+        assert.equal(result.isError, true, pick);
+        assert.ok(textOf(result).includes(`${slot}: a catalog id, id:wear or id:wear:seed`), `${pick}: ${textOf(result)}`);
+      }
+    });
+  }
+
+  test('both description examples are accepted', () => {
+    const examples = [...embedSnippet.description.matchAll(/(?:With a loadout|Example): (\{[^}]*\})/g)];
+    assert.equal(examples.length, 2);
+    for (const [, json] of examples) assert.ok(embedSnippet.schema.safeParse(JSON.parse(json)).success, json);
+  });
+});
+
 describe('embed_snippet argument validation', () => {
   const cases = [
     [{}, /exactly one of inspect/],

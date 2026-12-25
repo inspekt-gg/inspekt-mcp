@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0 (2026-12-24)
+
+- `embed_snippet` takes `mode`, `sound`, `primary`, `pistol`, `knife` and `gloves`, so an embed can open in first person with a loadout. Each pick is `id`, `id:wear` or `id:wear:seed`. All six need `controls` set to `full`, and a plan or the 10-day trial.
+
 ## 0.1.2 (2026-12-21)
 
 - A page on `localhost` or `127.0.0.1` needs no entry under Allowed origins. `embed_snippet` and the `origin_not_allowed` message say so.

@@ -8,6 +8,13 @@ const ORIGIN = /^https?:\/\/[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0
 
 const LOCAL_PAGE = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i;
 
+const PICK = /^[a-z0-9][a-z0-9_.-]{0,127}(?::(?:0(?:\.\d+)?|1(?:\.0+)?)(?::(?:1000|[1-9]\d{0,2}|0))?)?$/i;
+const LOADOUT = ['mode', 'sound', 'primary', 'pistol', 'knife', 'gloves'];
+
+const pick = (what) =>
+  z.string().regex(PICK, 'a catalog id, id:wear or id:wear:seed, wear 0 to 1, seed 0 to 1000').optional()
+    .describe(`${what} in first person, as id, id:wear or id:wear:seed, such as knife_karambit_aa_fade_gen:0.01:412. Paid, needs controls full.`);
+
 const schema = z
   .strictObject({
     ...itemShape,
@@ -20,6 +27,13 @@ const schema = z
     view: z.enum(['hero', 'front', 'back', 'top']).optional().describe('Starting camera. Default front.'),
     controls: z.enum(['none', 'basic', 'poses', 'full']).optional()
       .describe('What a visitor can do. Default basic. full adds first person and is paid.'),
+    mode: z.enum(['item', 'first']).optional().describe('first opens the frame in first person. Default item. Paid, needs controls full.'),
+    sound: z.boolean().optional()
+      .describe("First person sound, off by default. It starts at the visitor's first click or key press. Paid, needs controls full."),
+    primary: pick('Rifle, SMG, sniper rifle, shotgun or machine gun'),
+    pistol: pick('Pistol'),
+    knife: pick('Knife'),
+    gloves: pick('Gloves'),
     autorotate: z.boolean().optional().describe('Spin until the visitor first touches the frame.'),
     ui: z.enum(['minimal', 'none']).optional().describe('none hides the name plate.'),
     theme: z.enum(['dark', 'light']).optional().describe('Styles the name plate, wordmark and buttons.'),
@@ -29,6 +43,15 @@ const schema = z
       .describe('Origin of the page that will host the frame, such as https://shop.example or http://localhost:3000.'),
   })
   .superRefine(checkItem)
+  .superRefine((a, ctx) => {
+    if (a.controls !== 'full' && LOADOUT.some((name) => a[name] !== undefined)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['controls'],
+        message: 'send controls: "full" with mode, sound, primary, pistol, knife or gloves',
+      });
+    }
+  })
   .superRefine((a, ctx) => {
     if (a.origin === undefined) return;
     const match = ORIGIN.exec(a.origin);
@@ -54,12 +77,16 @@ const js = (value) =>
   `'${String(value).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/</g, '\\x3C').replace(/\n/g, '\\n').replace(/\r/g, '\\r')}'`;
 const literal = (value) => (typeof value === 'string' ? js(value) : String(value));
 
+const loadoutPairs = (a, soundOn) =>
+  LOADOUT.filter((name) => a[name] !== undefined && a[name] !== false)
+    .map((name) => [name, name === 'sound' ? soundOn : a[name]]);
+
 function mountOptions(a, key) {
   const options = itemPairs(a, 's');
   for (const name of ['scene', 'bg', 'view', 'light', 'controls', 'autorotate', 'ui', 'theme']) {
     if (a[name] !== undefined) options.push([name, a[name]]);
   }
-  options.push(['key', key]);
+  options.push(...loadoutPairs(a, true), ['key', key]);
   return options;
 }
 
@@ -82,7 +109,7 @@ function iframeSnippet(a, key) {
     if (a[name] !== undefined) pairs.push([name, a[name]]);
   }
   if (a.autorotate) pairs.push(['autorotate', 1]);
-  pairs.push(['key', key], ['origin', a.origin ?? 'https://yoursite.example']);
+  pairs.push(...loadoutPairs(a, 1), ['key', key], ['origin', a.origin ?? 'https://yoursite.example']);
   // A hand-built iframe on a transparent frame needs this, or the visitor sees a dark sheet.
   const clear = a.bg === 'transparent' ? ';color-scheme:dark;background:transparent' : '';
   return `<iframe
@@ -156,6 +183,9 @@ function handler(a, ctx) {
     notes.push('Replace https://yoursite.example in the origin parameter with the page origin.');
   }
   if (a.scene && a.bg) notes.push('scene is ignored when bg is set.');
+  if (LOADOUT.some((name) => a[name] !== undefined)) {
+    notes.push('First person and the loadout are paid. A free account gets the item view without them.');
+  }
   const snippet = SNIPPETS[a.variant](a, key);
   return text(`\`\`\`${FENCE[a.variant]}\n${snippet}\n\`\`\`\n\n${notes.join('\n\n')}`);
 }
@@ -166,9 +196,11 @@ export default {
   description:
     'Use when a web page should show the live, rotatable 3D viewer of a CS2 item. ' +
     'Returns cs2embed.js loader code (default), a raw iframe or a React component, from a Steam inspect link or a catalog id. ' +
-    'Works on a free key. Paid options (plate_ and pano_ scenes, bg transparent, controls full) need a plan or the 10-day trial; on a free key they draw the default and do not error. ' +
+    'Works on a free key. Paid options (plate_ and pano_ scenes, bg transparent, controls full, first person and the loadout) need a plan or the 10-day trial; on a free key they draw the default and do not error. ' +
+    'mode first opens in first person, and primary, pistol, knife, gloves and sound set what the visitor holds and hears; all need controls full. ' +
     'Tell the user to add the site origin under Allowed origins in the dashboard; localhost and 127.0.0.1 need no entry. ' +
     'For a flat picture use render_still. ' +
+    'With a loadout: {"id":"ak47_cu_ak47_cobra_gen","knife":"knife_karambit_aa_fade_gen:0.01:412","mode":"first","controls":"full"} ' +
     'Example: {"id":"ak47_cu_ak47_cobra_gen","wear":0.24,"seed":661,"scene":"bg_charcoal","controls":"poses","origin":"https://shop.example"}',
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   schema,
