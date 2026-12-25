@@ -44,6 +44,7 @@ export default {
   description:
     'Use when you need the CS2 items in a public Steam inventory, given a SteamID64, a vanity name or a profile URL. ' +
     'Needs INSPEKT_SECRET and a plan or the 10-day trial. Returns the item count and up to limit items. ' +
+    'Pass an item\'s inspect link as inspect to render_still or embed_snippet, or as a loadout pick to embed_snippet. ' +
     'Each lookup counts against the inventory quota, with 5 uncached lookups a minute per address. Reuse the answer. ' +
     'Example: {"steamid":"76561197960287930","limit":10}',
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: true },

@@ -66,7 +66,7 @@ Test it from an `<img>` on an allowed origin; opened in the address bar it gets 
 | `render_still` | The `/api/still` URL and `<img>` tag for one item. `include_image` adds the picture. | `INSPEKT_KEY`, and `INSPEKT_SECRET` for `include_image` |
 | `embed_snippet` | A `cs2embed.js` snippet, a raw iframe or a React component. | `INSPEKT_KEY` |
 | `catalog_search` | Catalog ids and float ranges by name and weapon. | none |
-| `inventory_lookup` | The CS2 items in a public Steam inventory. | `INSPEKT_SECRET` |
+| `inventory_lookup` | The CS2 items in a public Steam inventory, each with an inspect link for the other tools. | `INSPEKT_SECRET` |
 | `docs` | A section of the [agent pack](https://inspekt.gg/docs/inspekt-for-agents.md): parameters, bounds, refusal codes, limits. | none |
 
 ## First person loadout
