@@ -2,7 +2,7 @@
 
 ## 0.2.0 (2026-12-24)
 
-- `embed_snippet` takes `mode`, `sound`, `primary`, `pistol`, `knife` and `gloves`, so an embed can open in first person with a loadout. Each pick is `id`, `id:wear`, `id:wear:seed` or an inspect link. `primary`, `pistol` and `knife` also take an object with `inspect`, or with `id`, `wear`, `seed`, `stickers`, `charm`, `stattrak` and `name`. All six need `controls` set to `full`, and a plan or the 10-day trial.
+- `embed_snippet` takes `mode`, `sound`, `primary`, `pistol`, `knife` and `gloves`, so an embed can open in first person with a loadout. Each pick is `id`, `id:wear`, `id:wear:seed` or an inspect link. `primary`, `pistol` and `knife` also take an object with `inspect`, or with `id`, `wear`, `seed`, `stickers`, `charm`, `stattrak` and `name`. `gloves` also takes an object with `inspect`, or with `id`, `wear` and `seed`. All six need `controls` set to `full`, and a plan or the 10-day trial.
 
 ## 0.1.2 (2026-12-21)
 

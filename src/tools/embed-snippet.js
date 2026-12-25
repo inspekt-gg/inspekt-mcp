@@ -17,13 +17,39 @@ const pickText = z.string().max(1024)
   .refine((v) => PICK.test(v) || INSPECT_LINK.test(v), PICK_RULE)
   .refine((v) => !(INSPECT_LINK.test(v) && MARKET_LINK.test(v)), MARKET_REFUSAL);
 
-const weaponPick = z.union([pickText, z.strictObject(itemShape).superRefine(checkItem)], { error: PICK_RULE });
+const number = z.number();
+const integer = z.number().meta({ type: 'integer' });
+const string = z.string();
 
-const slot = (schema, what, forms) =>
-  schema.optional().describe(`${what} in first person: ${forms}. Paid, needs controls full.`);
+const gloveFields = {
+  inspect: string.optional(), id: string.optional(), wear: number.optional(), seed: integer.optional(),
+};
+const weaponFields = {
+  ...gloveFields,
+  stickers: z.array(z.strictObject({
+    slot: integer, stickerId: integer, wear: number,
+    offsetX: number.optional(), offsetY: number.optional(), rotation: number.optional(),
+  })).optional(),
+  charm: z.strictObject({
+    defIndex: integer, offsetX: number.optional(), offsetY: number.optional(), offsetZ: number.optional(),
+    seed: integer.optional(), stickerId: integer.optional(),
+  }).optional(),
+  stattrak: integer.optional(),
+  name: string.optional(),
+};
 
-const weapon = (what) => slot(weaponPick, what,
-  "id, id:wear, id:wear:seed (knife_karambit_aa_fade_gen:0.01:412) or an inspect link as a string, or an object with the item's fields");
+const itemRules = z.strictObject(itemShape).superRefine(checkItem);
+const checkAsItem = (value, ctx) => {
+  for (const { path, message } of itemRules.safeParse(value).error?.issues ?? []) {
+    ctx.addIssue({ code: 'custom', path, message });
+  }
+};
+
+const slot = (fields, what, object) =>
+  z.union([pickText, z.strictObject(fields).superRefine(checkAsItem)], { error: PICK_RULE }).optional()
+    .describe(`${what} in first person: id, id:wear, id:wear:seed or an inspect link, or an object with ${object}. Paid, needs controls full.`);
+
+const weapon = (what) => slot(weaponFields, what, "the item's own fields");
 
 const schema = z
   .strictObject({
@@ -43,7 +69,7 @@ const schema = z
     primary: weapon('Rifle, SMG, sniper rifle, shotgun or machine gun'),
     pistol: weapon('Pistol'),
     knife: weapon('Knife'),
-    gloves: slot(pickText, 'Gloves', 'id, id:wear, id:wear:seed or an inspect link'),
+    gloves: slot(gloveFields, 'Gloves', 'id, wear and seed, or inspect'),
     autorotate: z.boolean().optional().describe('Spin until the visitor first touches the frame.'),
     ui: z.enum(['minimal', 'none']).optional().describe('none hides the name plate.'),
     theme: z.enum(['dark', 'light']).optional().describe('Styles the name plate, wordmark and buttons.'),

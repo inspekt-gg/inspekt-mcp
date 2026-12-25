@@ -308,11 +308,45 @@ describe('embed_snippet first person loadout', () => {
     });
   }
 
-  test('gloves take a string only', async () => {
-    const { result } = await run({ id: 'x', controls: 'full', gloves: { id: 'a' } });
-    assert.equal(result.isError, true);
-    assert.match(textOf(result), /gloves:/);
+  test('gloves take an object with id, wear and seed, or inspect', async () => {
+    const script = textOf((await run({ id: 'x', controls: 'full', gloves: { id: 'g', wear: 0.07, seed: 3 } })).result);
+    assert.ok(script.includes(['gloves: {', "  id: 'g',", '  wear: 0.07,', '  seed: 3,', '},'].map((line) => `    ${line}`).join('\n')), script);
+    assert.equal((await address({ gloves: { id: 'g', seed: 3 } })).q.get('gloves'), 'g::3');
+    assert.equal((await address({ gloves: { inspect: INSPECT } })).q.get('gloves'), INSPECT);
   });
+
+  for (const [gloves, pattern] of [
+    [{ id: 'g', stattrak: 1 }, /gloves: Unrecognized key: "stattrak"/],
+    [{ id: 'g', stickers: [] }, /gloves: Unrecognized key: "stickers"/],
+    [{ id: 'g', charm: { defIndex: 1 } }, /gloves: Unrecognized key: "charm"/],
+    [{ id: 'g', name: 'a' }, /gloves: Unrecognized key: "name"/],
+    [{ inspect: INSPECT, wear: 0.1 }, /gloves\.wear: send only with id/],
+    [{ id: 'g', wear: 2 }, /gloves\.wear: Too big/],
+    [{ wear: 0.1 }, /gloves: send exactly one of inspect/],
+  ]) {
+    test(`rejects the gloves pick ${JSON.stringify(gloves).slice(0, 60)}`, async () => {
+      const { result } = await run({ id: 'x', controls: 'full', gloves });
+      assert.equal(result.isError, true);
+      assert.match(textOf(result), pattern);
+    });
+  }
+
+  for (const [pick, pattern] of [
+    [{ id: 'a', wear: 2 }, /knife\.wear: Too big/],
+    [{ id: 'a', seed: 1.5 }, /knife\.seed: .*expected int/],
+    [{ id: 'a b' }, /knife\.id: a catalog id such as/],
+    [{ id: 'a', name: 'x'.repeat(21) }, /knife\.name: Too big/],
+    [{ id: 'a', stickers: [{ slot: 9, stickerId: 1, wear: 0 }] }, /knife\.stickers\.0\.slot: Too big/],
+    [{ id: 'a', stickers: [{ slot: 0, stickerId: 1, wear: 0.00001 }] }, /knife\.stickers\.0\.wear: at most 4 decimals/],
+    [{ id: 'a', charm: { defIndex: 1, offsetX: 1 } }, /knife\.charm: send all three/],
+    [{ id: 'a', charm: { defIndex: 1, stickerId: 2 } }, /knife\.charm: only the Sticker Slab/],
+  ]) {
+    test(`checks the limits of the weapon pick ${JSON.stringify(pick).slice(0, 60)}`, async () => {
+      const { result } = await run({ id: 'x', controls: 'full', knife: pick });
+      assert.equal(result.isError, true);
+      assert.match(textOf(result), pattern);
+    });
+  }
 
   test('an object pick needs controls full', async () => {
     const { result } = await run({ id: 'x', pistol: { id: 'a' } });

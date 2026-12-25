@@ -28,6 +28,15 @@ test('the server starts over stdio, lists its five tools and answers a call', as
     assert.deepEqual(tools.find((t) => t.name === 'docs').inputSchema.required, ['topic']);
     assert.deepEqual(tools.find((t) => t.name === 'inventory_lookup').inputSchema.required, ['steamid']);
 
+    const snippetSchema = JSON.stringify(tools.find((t) => t.name === 'embed_snippet').inputSchema);
+    assert.ok(snippetSchema.length < 8500, `embed_snippet input schema is ${snippetSchema.length} characters`);
+    assert.doesNotMatch(snippetSchema, /\$ref/);
+
+    const refused = await client.callTool({ name: 'embed_snippet', arguments: { id: 'x', controls: 'full', knife: { id: 'a', stattrak: -1 } } });
+    assert.equal(refused.isError, true);
+    assert.match(refused.content[0].text, /expected number to be >=0/);
+    assert.match(refused.content[0].text, /stattrak/);
+
     // embed_snippet and render_still build text from arguments and send no request, so they are safe to call here.
     const embed = await client.callTool({ name: 'embed_snippet', arguments: { id: 'ak47_cu_ak47_cobra_gen' } });
     assert.ok(!embed.isError);
