@@ -131,7 +131,7 @@ const LOADOUT = {
   sound: true,
   controls: 'full',
 };
-const PAID_NOTE = /first person and the loadout are paid\. A free account gets the item view without them/i;
+const PAID_NOTE = /the loadout and sound are paid\. A free account gets first person without them/i;
 
 describe('embed_snippet first person loadout', () => {
   for (const [variant, indent] of [['script', '    '], ['react', '  ']]) {

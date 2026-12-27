@@ -62,8 +62,8 @@ const schema = z
     light: z.enum(['icon', 'inspect']).optional().describe('Lighting. Defaults by view.'),
     view: z.enum(['hero', 'front', 'back', 'top']).optional().describe('Starting camera. Default front.'),
     controls: z.enum(['none', 'basic', 'poses', 'full']).optional()
-      .describe('What a visitor can do. Default basic. full adds first person and is paid.'),
-    mode: z.enum(['item', 'first']).optional().describe('first opens the frame in first person. Default item. Paid, needs controls full.'),
+      .describe('What a visitor can do. Default basic. full adds first person.'),
+    mode: z.enum(['item', 'first']).optional().describe('first opens the frame in first person. Default item. Needs controls full.'),
     sound: z.boolean().optional()
       .describe("First person sound, off by default. It starts at the visitor's first click or key press. Paid, needs controls full."),
     primary: weapon('Rifle, SMG, sniper rifle, shotgun, machine gun or Zeus x27'),
@@ -240,7 +240,7 @@ function handler(a, ctx) {
   }
   if (a.scene && a.bg) notes.push('scene is ignored when bg is set.');
   if (LOADOUT.some((name) => a[name] !== undefined)) {
-    notes.push('First person and the loadout are paid. A free account gets the item view without them.');
+    notes.push('The loadout and sound are paid. A free account gets first person without them.');
   }
   const snippet = SNIPPETS[a.variant](a, key);
   return text(`\`\`\`${FENCE[a.variant]}\n${snippet}\n\`\`\`\n\n${notes.join('\n\n')}`);
@@ -252,7 +252,7 @@ export default {
   description:
     'Use when a web page should show the live, rotatable 3D viewer of a CS2 item. ' +
     'Returns cs2embed.js loader code (default), a raw iframe or a React component, from a Steam inspect link or a catalog id. ' +
-    'Works on a free key. Paid options (plate_ and pano_ scenes, bg transparent, controls full, first person and the loadout) need a plan or the 10-day trial; on a free key they draw the default and do not error. ' +
+    'Works on a free key. Paid options (plate_ and pano_ scenes, bg transparent, sound and the loadout) need a plan or the 10-day trial; on a free key they draw the default and do not error. ' +
     'mode first opens in first person, and primary, pistol, knife, gloves and sound set what the visitor holds and hears; all need controls full. ' +
     'A weapon slot takes an inspect link, or an object to add stickers, a charm, stattrak or a name tag. ' +
     'Tell the user to add the site origin under Allowed origins in the dashboard; localhost and 127.0.0.1 need no entry. ' +

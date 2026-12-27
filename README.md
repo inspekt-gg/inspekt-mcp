@@ -78,7 +78,7 @@ Test it from an `<img>` on an allowed origin; opened in the address bar it gets 
   "pistol": { "id": "usp_silencer_cu_usp_printstream_gen", "stattrak": 42, "name": "Quiet" } }
 ```
 
-Send `controls: "full"` with any of these options. They need a plan or the 10-day trial. A free account gets the item view without them.
+Send `controls: "full"` with any of these options. `mode` works on a free account. The others need a plan or the 10-day trial, and a free account gets first person without them.
 
 ## Keys
 
